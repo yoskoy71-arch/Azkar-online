@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Islamic VIP | خێرێن بەردەوام</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #011a15;
+            --emerald: #064e3b;
+            --gold: #d4af37;
+            --text: #f8fafc;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Vazirmatn', sans-serif; user-select: none; }
+        body, html { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        /* --- Auth Screen --- */
+        #auth-screen { position: fixed; inset: 0; background: var(--bg); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .auth-card { background: var(--emerald); padding: 40px 25px; border-radius: 35px; width: 100%; max-width: 400px; text-align: center; border: 1px solid var(--gold); box-shadow: 0 15px 50px rgba(0,0,0,0.5); }
+        input[type="text"] { width: 100%; padding: 15px; margin: 10px 0; border-radius: 15px; border: 1px solid rgba(212,175,55,0.3); background: rgba(0,0,0,0.2); color: white; text-align: center; outline: none; }
+        .btn { width: 100%; padding: 15px; border-radius: 15px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), #b8860b); color: #000; }
+
+        /* --- Header --- */
+        .header { height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; position: sticky; top: 0; z-index: 100; background: rgba(1, 26, 21, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(212,175,55,0.1); }
+        .avatar-head { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+
+        /* --- Fixed Podium --- */
+        .podium-area { min-height: 240px; display: flex; justify-content: center; align-items: flex-end; gap: 15px; padding: 20px 10px; background: radial-gradient(circle at top, #065f46, #011a15); }
+        .rank-box { display: flex; flex-direction: column; align-items: center; position: relative; width: 100px; }
+        .rank-1 { order: 2; width: 115px; } .rank-2 { order: 1; } .rank-3 { order: 3; }
+        .rank-img { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); box-shadow: 0 10px 20px rgba(0,0,0,0.4); background: #111; }
+        .rank-badge { position: absolute; bottom: 45px; background: var(--gold); color: black; padding: 2px 10px; border-radius: 10px; font-weight: 900; font-size: 11px; }
+        .rank-name { margin-top: 12px; font-size: 13px; font-weight: bold; color: var(--gold); text-align: center; max-width: 90px; overflow: hidden; white-space: nowrap; }
+        .rank-count { font-size: 12px; font-weight: 900; color: white; }
+
+        /* --- Dhikr Box --- */
+        .zikr-box { text-align: center; padding: 15px; }
+        select { width: 90%; max-width: 350px; padding: 12px; border-radius: 15px; background: var(--emerald); color: white; border: 1px solid var(--gold); outline: none; -webkit-appearance: none; }
+
+        .main-action { text-align: center; padding: 20px 0; }
+        .zikr-circle { 
+            width: 180px; height: 180px; border-radius: 50%; 
+            background: radial-gradient(circle, #e5c78b, var(--gold));
+            border: 8px solid #042f24; color: #1a1505;
+            font-size: 24px; font-weight: 900; cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: 0.1s;
+        }
+        .zikr-circle:active { transform: scale(0.92); }
+        #my-total { font-size: 45px; font-weight: 900; color: var(--gold); margin-top: 10px; text-shadow: 0 0 20px rgba(212,175,55,0.3); }
+
+        /* --- Drawer --- */
+        .drawer { position: fixed; top: 0; right: -100%; width: 300px; height: 100%; background: #01110e; z-index: 4000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 50px 30px; border-left: 2px solid var(--gold); }
+        .drawer.active { right: 0; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; z-index: 3999; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <!-- Auth -->
+    <div id="auth-screen">
+        <div class="auth-card">
+            <h1 style="color:var(--gold); margin:0 0 10px 0;">خێرێن بەردەوام</h1>
+            <input type="text" id="reg-name" placeholder="ناڤێ تە لێرە">
+            <button class="btn btn-gold" onclick="register()">دروستکرنا ئەکاونتی</button>
+            <div style="margin: 20px 0; opacity: 0.2; font-size: 12px;">یان</div>
+            <input type="text" id="login-id" placeholder="ID یا خۆ بنڤیسە">
+            <button class="btn" style="background:#064e3b; color:white;" onclick="login()">چوونە ژوورێ</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" style="display: none;">
+        <header class="header">
+            <div style="display: flex; align-items: center; gap: 12px;" onclick="openDrawer()">
+                <img id="h-avatar" class="avatar-head" src="">
+                <b id="h-name">...</b>
+            </div>
+            <button onclick="openDrawer()" style="background:none; border:none; color:var(--gold); font-size:28px;">☰</button>
+        </header>
+
+        <div class="podium-area" id="podium-ui"></div>
+
+        <div class="zikr-box">
+            <select id="zikr-select">
+                <option>اللهم صل على محمد وآل محمد</option>
+                <option>سبحان الله وبحمده</option>
+                <option>أستغفر الله واتوب إليه</option>
+                <option>لا إله إلا الله</option>
+                <option>الحمد لله رب العالمين</option>
+                <option>الله أكبر</option>
+                <option>لا حول ولا قوة إلا بالله</option>
+                <option>سبحان الله العظيم</option>
+                <option>حسبي الله ونعم الوكيل</option>
+                <option>يا حي يا قيوم</option>
+            </select>
+        </div>
+
+        <div class="main-action">
+            <button class="zikr-circle" onclick="countUp()">صــلاوات</button>
+            <div id="my-total">0</div>
+        </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+    <div id="drawer" class="drawer">
+        <center>
+            <label>
+                <img id="d-avatar" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); cursor: pointer;" src="">
+                <input type="file" hidden onchange="updatePhoto(this)" accept="image/*">
+            </label>
+            <h2 id="d-name" style="margin: 20px 0 5px 0;">...</h2>
+            <div id="d-id" style="font-size: 11px; color: #444; margin-bottom: 40px; font-family: monospace;"></div>
+            <button class="btn btn-gold" onclick="copyID()">کۆپی کرنا ناسنامێ</button>
+            <input type="text" id="edit-name" placeholder="ناڤێ نوو">
+            <button class="btn" style="background:#064e3b; color:white;" onclick="changeName()">گوهۆڕینا ناڤی</button>
+            <button class="btn" style="background: #7f1d1d; color: white; margin-top: 60px;" onclick="logout()">چوونەدەرێ</button>
+        </center>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update, get, query, orderByChild, limitToLast } 
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCVpQIKvcy7DAmpbJyPf1YwDpnjQKUshpE",
+            authDomain: "appgame-bd9db.firebaseapp.com",
+            databaseURL: "https://appgame-bd9db-default-rtdb.firebaseio.com",
+            projectId: "appgame-bd9db",
+            storageBucket: "appgame-bd9db.firebasestorage.app",
+            messagingSenderId: "731682465395",
+            appId: "1:731682465395:web:823dabc79764ca027b2c06"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let myID = localStorage.getItem('islamic_vip_id');
+
+        // --- Security Measures ---
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = e => {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) return false;
+        };
+
+        if (myID) checkAuth(myID);
+
+        async function checkAuth(id) {
+            const snap = await get(ref(db, 'users/' + id));
+            if (snap.exists()) {
+                myID = id;
+                localStorage.setItem('islamic_vip_id', id);
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                startSync();
+            }
+        }
+
+        window.register = async () => {
+            const n = document.getElementById('reg-name').value.trim();
+            if (!n) return alert("ناڤی بنڤیسە!");
+            const id = 'ID-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            await set(ref(db, 'users/' + id), { id, name: n, avatar: "https://cdn-icons-png.flaticon.com/512/149/149071.png", count: 0 });
+            checkAuth(id);
+        };
+
+        window.login = () => {
+            const id = document.getElementById('login-id').value.trim().toUpperCase();
+            if (id) checkAuth(id);
+        };
+
+        function startSync() {
+            const topRef = query(ref(db, 'users'), orderByChild('count'), limitToLast(3));
+            onValue(topRef, (snap) => {
+                const podium = document.getElementById('podium-ui');
+                podium.innerHTML = "";
+                let arr = Object.values(snap.val() || {}).sort((a, b) => b.count - a.count);
+                [1, 0, 2].forEach(idx => {
+                    const u = arr[idx];
+                    if (u) {
+                        const r = idx === 0 ? 1 : (idx === 1 ? 2 : 3);
+                        podium.innerHTML += `
+                            <div class="rank-box rank-${r}">
+                                <img src="${u.avatar}" class="rank-img">
+                                <div class="rank-badge">#${r}</div>
+                                <div class="rank-name">${u.name}</div>
+                                <div class="rank-count">${u.count}</div>
+                            </div>`;
+                    }
+                });
+            });
+
+            onValue(ref(db, 'users/' + myID), (snap) => {
+                const me = snap.val();
+                if (!me) return;
+                document.getElementById('h-name').innerText = me.name;
+                document.getElementById('h-avatar').src = me.avatar;
+                document.getElementById('d-name').innerText = me.name;
+                document.getElementById('d-avatar').src = me.avatar;
+                document.getElementById('d-id').innerText = "ID: " + me.id;
+                document.getElementById('my-total').innerText = me.count;
+            });
+        }
+
+        window.countUp = async () => {
+            const snap = await get(ref(db, 'users/' + myID + '/count'));
+            update(ref(db, 'users/' + myID), { count: (snap.val() || 0) + 1 });
+            if (navigator.vibrate) navigator.vibrate(35);
+        };
+
+        window.updatePhoto = (input) => {
+            const reader = new FileReader();
+            reader.onload = (e) => update(ref(db, 'users/' + myID), { avatar: e.target.result });
+            reader.readAsDataURL(input.files[0]);
+        };
+
+        window.changeName = () => {
+            const n = document.getElementById('edit-name').value.trim();
+            if (n) update(ref(db, 'users/' + myID), { name: n });
+        };
+
+        window.copyID = () => { navigator.clipboard.writeText(myID); alert("ناسنامە هاتە کۆپی کرن!"); };
+        window.logout = () => { localStorage.removeItem('islamic_vip_id'); location.reload(); };
+        window.openDrawer = () => { document.getElementById('drawer').classList.add('active'); document.getElementById('overlay').style.display = 'block'; };
+        window.closeDrawer = () => { document.getElementById('drawer').classList.remove('active'); document.getElementById('overlay').style.display = 'none'; };
+
+    </script>
+</body>
+</html>
